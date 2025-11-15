@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Blog</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: #1e1e2f;
+      color: #ffffff;
+      transition: 0.3s ease-in-out;
+    }
+
+    .light-mode {
+      background-color: #f7f7f7;
+      color: #222;
+    }
+
+    header {
+      background: linear-gradient(135deg, #6c5ce7, #341f97);
+      color: white;
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    #modeToggle {
+      background-color: #fff;
+      color: #333;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.3s ease;
+    }
+
+    #modeToggle:hover {
+      background-color: #ddd;
+    }
+
+    .light-mode header {
+      background: linear-gradient(135deg, #81ecec, #00cec9);
+      color: black;
+    }
+
+    main {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    form {
+      background-color: #2f2f3f;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(255,255,255,0.05);
+      margin-bottom: 40px;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .light-mode form {
+      background-color: #ffffff;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      color: #222;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      background-color: #444658;
+      color: #eee;
+      transition: background-color 0.3s ease;
+    }
+
+    .light-mode input, .light-mode textarea {
+      background-color: #f0f0f0;
+      color: #222;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    button {
+      background-color: #6c5ce7;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #5a4dcf;
+    }
+
+    .light-mode button {
+      background-color: #00cec9;
+    }
+
+    .post {
+      background-color: #2c2c3e;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 20px auto;
+      max-width: 800px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      transition: transform 0.3s;
+    }
+
+    .post:hover {
+      transform: translateY(-5px);
+    }
+
+    .light-mode .post {
+      background-color: #fff;
+      color: #222;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .post h3 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 20px;
+    }
+
+    .post p {
+      line-height: 1.6;
+      white-space: pre-wrap; /* Preserve line breaks */
+    }
+
+    .postsContainer {
+      padding: 20px;
+    }
+
+    .blog {
+      margin: 20px auto;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background-color: #00cec9;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      display: block;
+      max-width: 800px;
+      text-align: center;
+      transition: background-color 0.3s ease;
+    }
+
+    .blog:hover {
+      background-color: #019a94;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .blog {
+        width: calc(100% - 40px);
+        margin: 10px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>My Personal Blog</h1>
+    <button id="modeToggle">Light Mode</button>
+  </header>
+
+  <button class="blog" id="blog">Write a Blog Post</button>
+
+  <div class="container" id="container" style="display: none;">
+    <main>
+      <form id="blogForm">
+        <input type="text" id="title" placeholder="Post Title" required />
+        <textarea id="content" rows="4" placeholder="Write your post..." required></textarea>
+        <button type="submit" id="Publish">Publish</button>
+      </form>
+    </main>
+  </div>
+
+  <div id="postsContainer" class="postsContainer"></div>
+
+  <script>
+    const blogBtn = document.getElementById("blog");
+    const container = document.getElementById("container");
+    const form = document.getElementById("blogForm");
+    const titleInput = document.getElementById("title");
+    const contentInput = document.getElementById("content");
+    const postsContainer = document.getElementById("postsContainer");
+    const modeToggle = document.getElementById("modeToggle");
+    const body = document.body;
+
+    // Load posts from localStorage or initialize empty array
+    let posts = JSON.parse(localStorage.getItem("blogPosts")) || [];
+
+    // Toggle the blog post form visibility
+    blogBtn.addEventListener("click", () => {
+      if (container.style.display === "block") {
+        container.style.display = "none";
+      } else {
+        container.style.display = "block";
+        form.style.display = "block";
+        titleInput.focus();
+      }
+    });
+
+    // Handle form submission
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const newPost = {
+        title: titleInput.value.trim(),
+        content: contentInput.value.trim()
+      };
+      if (!newPost.title || !newPost.content) return;
+
+      posts.push(newPost);
+      localStorage.setItem("blogPosts", JSON.stringify(posts));
+
+      // Clear inputs
+      titleInput.value = "";
+      contentInput.value = "";
+
+      // Hide the form after publishing
+      container.style.display = "none";
+
+      renderPosts();
+
+      // Scroll to posts container
+      postsContainer.scrollIntoView({ behavior: "smooth" });
+    });
+
+    // Render posts on the page
+    function renderPosts() {
+      postsContainer.innerHTML = "";
+      posts.slice().reverse().forEach(post => {
+        const postEl = document.createElement("div");
+        postEl.className = "post";
+        postEl.innerHTML = `<h3>${escapeHtml(post.title)}</h3><p>${escapeHtml(post.content)}</p>`;
+        postsContainer.appendChild(postEl);
+      });
+    }
+
+    // Dark/light mode toggle
+    modeToggle.addEventListener("click", () => {
+      body.classList.toggle("light-mode");
+      modeToggle.textContent = body.classList.contains("light-mode") ? "Dark Mode" : "Light Mode";
+    });
+
+    // Escape HTML to prevent injection
+    function escapeHtml(text) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+    }
+
+    // Initial render on page load
+    renderPosts();
+  </script>
+</body>
+</html>
